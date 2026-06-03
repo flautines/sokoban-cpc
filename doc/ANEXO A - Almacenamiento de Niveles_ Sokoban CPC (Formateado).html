@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    font-size: 11pt;
+    color: #202124;
+    line-height: 1.6;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px;
+  }
+
+  /* ── Portada / cabecera ── */
+  .doc-header {
+    border-bottom: 3px solid #1a73e8;
+    padding-bottom: 20px;
+    margin-bottom: 32px;
+  }
+  .doc-supertitle {
+    font-size: 10pt;
+    color: #5f6368;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .doc-title {
+    font-size: 24pt;
+    font-weight: 700;
+    color: #1a73e8;
+    margin: 0 0 6px 0;
+  }
+  .doc-subtitle {
+    font-size: 12pt;
+    color: #5f6368;
+    margin: 0 0 16px 0;
+  }
+  .doc-meta {
+    display: flex;
+    gap: 24px;
+    font-size: 10pt;
+    color: #5f6368;
+  }
+  .doc-meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* ── Badges de estado ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 9pt;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .badge-approved  { background: #e6f4ea; color: #137333; }
+  .badge-prototype { background: #fce8e6; color: #c5221f; }
+  .badge-prod      { background: #e8f0fe; color: #1a73e8; }
+  .badge-optional  { background: #fef7e0; color: #b06000; }
+
+  /* ── Tabla de contenidos ── */
+  .toc {
+    background: #f8f9fa;
+    border-left: 4px solid #1a73e8;
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin-bottom: 36px;
+  }
+  .toc h3 { margin: 0 0 10px 0; font-size: 11pt; color: #1a73e8; }
+  .toc ol { margin: 0; padding-left: 20px; }
+  .toc li { font-size: 10pt; color: #3c4043; margin-bottom: 4px; }
+
+  /* ── Secciones ── */
+  h1 {
+    font-size: 16pt;
+    font-weight: 700;
+    color: #1a73e8;
+    border-bottom: 2px solid #e8eaed;
+    padding-bottom: 8px;
+    margin-top: 40px;
+  }
+  h2 {
+    font-size: 13pt;
+    font-weight: 600;
+    color: #3c4043;
+    margin-top: 28px;
+    margin-bottom: 8px;
+  }
+  h3 {
+    font-size: 11pt;
+    font-weight: 600;
+    color: #5f6368;
+    margin-top: 18px;
+    margin-bottom: 6px;
+  }
+
+  /* ── Callouts ── */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 10.5pt;
+  }
+  .callout-info    { background: #e8f0fe; border-left: 4px solid #1a73e8; }
+  .callout-warning { background: #fef7e0; border-left: 4px solid #f9ab00; }
+  .callout-success { background: #e6f4ea; border-left: 4px solid #34a853; }
+  .callout-title   { font-weight: 700; margin-bottom: 4px; }
+
+  /* ── Diagrama de arquitectura ── */
+  .arch-diagram {
+    font-family: 'Courier New', monospace;
+    font-size: 10pt;
+    background: #f8f9fa;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    line-height: 1.8;
+    white-space: pre;
+  }
+
+  /* ── Bloques de código con resaltado ── */
+  .code-block {
+    background: #1e1e1e;
+    border-radius: 8px;
+    margin: 16px 0;
+    overflow: hidden;
+    font-size: 9.5pt;
+  }
+  .code-header {
+    background: #2d2d2d;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .code-lang {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    color: #9cdcfe;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dot  { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-red   { background: #ff5f57; }
+  .dot-yellow{ background: #ffbd2e; }
+  .dot-green { background: #28ca42; }
+  .code-body {
+    padding: 16px 20px;
+    font-family: 'Courier New', monospace;
+    line-height: 1.7;
+    color: #d4d4d4;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* Colores de sintaxis C */
+  .kw   { color: #569cd6; }   /* keywords: void, u8, const, if, while, return */
+  .kw2  { color: #c586c0; }   /* preprocessor: #define, #include */
+  .type { color: #4ec9b0; }   /* types: u8, u16, void */
+  .fn   { color: #dcdcaa; }   /* functions */
+  .num  { color: #b5cea8; }   /* numbers */
+  .str  { color: #ce9178; }   /* strings */
+  .cmt  { color: #6a9955; font-style: italic; }  /* comments */
+  .mac  { color: #9cdcfe; }   /* macros, identifiers */
+  .op   { color: #d4d4d4; }   /* operators */
+  .punc { color: #d4d4d4; }   /* punctuation */
+
+  /* ── Tablas ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+    margin: 16px 0;
+  }
+  thead tr { background: #1a73e8; color: white; }
+  thead th { padding: 10px 14px; text-align: left; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #f8f9fa; }
+  tbody tr:nth-child(odd)  { background: #ffffff; }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid #e8eaed; }
+  .highlight-row { background: #e8f0fe !important; font-weight: 600; }
+
+  /* ── Listas ── */
+  ul, ol { padding-left: 22px; margin: 8px 0; }
+  li { margin-bottom: 5px; font-size: 10.5pt; }
+  li strong { color: #1a73e8; }
+
+  /* ── Separador ── */
+  hr { border: none; border-top: 1px solid #e8eaed; margin: 36px 0; }
+
+  /* ── Footer ── */
+  .doc-footer {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 2px solid #e8eaed;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9pt;
+    color: #9aa0a6;
+  }
+
+  /* ── Inline code ── */
+  code {
+    font-family: 'Courier New', monospace;
+    background: #f1f3f4;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 9.5pt;
+    color: #c5221f;
+  }
+
+  /* ── Decision box ── */
+  .decision-box {
+    border: 2px solid #1a73e8;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+  .decision-box h3 {
+    color: #1a73e8;
+    margin-top: 0;
+    font-size: 12pt;
+  }
+  .decision-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e8eaed;
+  }
+  .decision-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .decision-phase {
+    min-width: 130px;
+    font-weight: 700;
+    font-size: 10pt;
+  }
+  .decision-desc { font-size: 10.5pt; }
+  .decision-reason { font-size: 9.5pt; color: #5f6368; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CABECERA                                                -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="doc-header">
+  <div class="doc-supertitle">Sokoban para Amstrad CPC 464 · Documentación técnica</div>
+  <div class="doc-title">ANEXO A — Estrategias de Almacenamiento de Niveles</div>
+  <div class="doc-subtitle">Análisis comparativo de enfoques de compresión para el grid de juego</div>
+  <div class="doc-meta">
+    <span>📅 Mayo 2026</span>
+    <span>📄 Versión 1.0</span>
+    <span>🔗 Complementa: Análisis de Requerimientos v1.0</span>
+    <span><span class="badge badge-approved">✓ Decisión adoptada</span></span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- TABLA DE CONTENIDOS                                     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="toc">
+  <h3>📋 Contenido</h3>
+  <ol>
+    <li>Contexto y datos de partida</li>
+    <li>Separación almacenamiento vs. trabajo en runtime</li>
+    <li>Enfoque 0 — Un byte por celda (baseline)</li>
+    <li>Enfoque 1 — Bitfield de 2 bits por celda</li>
+    <li>Enfoque 2 — RLE + Bitfield (opcional)</li>
+    <li>Comparativa final y decisión adoptada</li>
+    <li>Hoja de ruta de migración entre enfoques</li>
+    <li>Notas de implementación para el Z80</li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 1                                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<h1>1. Contexto y Datos de Partida</h1>
+
+<p>El grid de juego tiene las siguientes dimensiones fijas:</p>
+
+<table>
+  <thead><tr><th>Parámetro</th><th>Valor</th><th>Notas</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Ancho</strong></td><td>20 celdas</td><td>Modo 0: 20 × 8px = 160px</td></tr>
+    <tr><td><strong>Alto</strong></td><td>11 celdas</td><td>11 × 16px = 176px + 24px HUD</td></tr>
+    <tr><td><strong>Total celdas</strong></td><td>220 por nivel</td><td>20 × 11</td></tr>
+    <tr><td><strong>Niveles objetivo</strong></td><td>30</td><td>Objetivo inicial</td></tr>
+  </tbody>
+</table>
+
+<p>Los tipos de celda posibles en el grid estático son los siguientes. Solo se almacena geometría; los elementos dinámicos (enemigos, gemas, trampas) viven en el ECS:</p>
+
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div>
+    <span class="code-lang">C — constants.h</span>
+  </div>
+  <div class="code-body"><span class="kw2">#define</span> <span class="mac">CELL_VOID</span>      <span class="num">0</span>   <span class="cmt">// Fuera del área útil del mapa</span>
+<span class="kw2">#define</span> <span class="mac">CELL_FLOOR</span>     <span class="num">1</span>   <span class="cmt">// Suelo transitable</span>
+<span class="kw2">#define</span> <span class="mac">CELL_WALL</span>      <span class="num">2</span>   <span class="cmt">// Pared sólida, infranqueable</span>
+<span class="kw2">#define</span> <span class="mac">CELL_FLOOR_ALT</span> <span class="num">3</span>   <span class="cmt">// Suelo decorativo alternativo</span>
+
+<span class="cmt">// Con solo 4 tipos (0-3), 2 bits son suficientes.
+// Un byte estándar de 8 bits desperdicia 6 bits por celda.</span></div>
+</div>
+
+<div class="callout callout-info">
+  <div class="callout-title">ℹ️ Nota sobre arquitectura ECS</div>
+  Los elementos dinámicos del juego (enemigos, gemas, trampas, puertas, el jugador) <strong>no se almacenan en el grid</strong>. Viven en el sistema ECS con sus propios arrays de componentes. El grid solo contiene geometría estática, lo que reduce el número de tipos de celda necesarios y simplifica todos los enfoques de compresión.
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 2                                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<h1>2. Separación Almacenamiento vs. Trabajo en Runtime</h1>
+
+<p>Cualquier formato comprimido se usa <strong>exclusivamente para almacenamiento en ROM</strong> (el binario del juego). En RAM siempre se trabaja con un grid descomprimido de bytes normales.</p>
+
+<div class="arch-diagram">  ROM (binario del juego)              RAM (durante la ejecución)
+  ─────────────────────────────        ──────────────────────────────
+  Niveles comprimidos          →→→     Grid de trabajo en bytes
+  const u8 levels[30][N]               u8 grid[11][20]
+  (solo lectura, nunca cambia)         (lectura/escritura constante)</div>
+
+<div class="callout callout-success">
+  <div class="callout-title">✓ Regla fundamental</div>
+  Solo se necesitan <strong>dos estructuras</strong>, no tres. <code>levels[][]</code> en ROM para almacenamiento compacto (solo lectura) y <code>grid[][]</code> en RAM como área de trabajo (lectura/escritura). No existe ningún tercer buffer intermedio. La descompresión ocurre <strong>una sola vez</strong> al cargar cada nivel.
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 3                                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<h1>3. Enfoque 0 - Un Byte por Celda <span class="badge badge-prototype">Fase Prototipo</span></h1>
+
+<p>El enfoque mas simple posible. Cada celda ocupa 1 byte aunque solo se usen 4 valores distintos (0-3). Los 6 bits superiores de cada byte quedan siempre a cero.</p>
+
+<h2>Declaracion y uso</h2>
+
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div>
+    <span class="code-lang">C - level.h / level.c</span>
+  </div>
+  <div class="code-body"><span class="cmt">// Almacenamiento en ROM: 30 x 11 x 20 = 6.600 bytes</span>
+<span class="kw">const</span> <span class="type">u8</span> <span class="mac">levels</span>[<span class="num">30</span>][<span class="num">11</span>][<span class="num">20</span>] = {
+    { <span class="cmt">/* nivel 0 */</span>
+        {<span class="mac">CELL_WALL</span>,<span class="mac">CELL_WALL</span>,<span class="mac">CELL_WALL</span>, <span class="cmt">/* ... */</span> },
+        {<span class="mac">CELL_WALL</span>,<span class="mac">CELL_FLOOR</span>,<span class="mac">CELL_FLOOR</span>, <span class="cmt">/* ... */</span> },
+        <span class="cmt">/* ... 9 filas mas */</span>
+    },
+    <span class="cmt">/* ... 29 niveles mas */</span>
+};
+
+<span class="cmt">// Carga de nivel: una sola instruccion</span>
+<span class="kw">void</span> <span class="fn">load_level</span>(<span class="type">u8</span> level_num) {
+    <span class="fn">memcpy</span>(grid, levels[level_num], <span class="mac">GRID_W</span> * <span class="mac">GRID_H</span>);
+}
+
+<span class="cmt">// Acceso durante el juego: O(1) directo</span>
+<span class="kw">if</span> (grid[y][x] == <span class="mac">CELL_WALL</span>) { <span class="cmt">/* colision */</span> }
+grid[y][x] = <span class="mac">CELL_FLOOR</span>;         <span class="cmt">// modificar celda</span></div>
+</div>
+
+<h2>Metricas</h2>
+<table>
+  <thead><tr><th>Metrica</th><th>Valor</th></tr></thead>
+  <tbody>
+    <tr><td>Bytes por nivel</td><td><strong>220</strong></td></tr>
+    <tr><td>Total 30 niveles</td><td><strong>6.600 bytes</strong></td></tr>
+    <tr><td>% de los 64KB</td><td>10,3%</td></tr>
+    <tr><td>Ahorro vs baseline</td><td>0% (es el baseline)</td></tr>
+    <tr><td>Complejiedad</td><td>Trivial</td></tr>
+  </tbody>
+</table>
+
+<h2>Ventajas e inconvenientes</h2>
+<ul>
+  <li><strong>Ventajas:</strong> implementacion en 1 linea (<code>memcpy</code>), acceso O(1) sin descompresion, depuracion trivial, sin riesgo de bugs en la carga.</li>
+  <li><strong>Inconvenientes:</strong> desperdicia 6 bits por celda (75% de cada byte es inutil), 6.600 bytes para solo 30 niveles.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 4                                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<h1>4. Enfoque 1 - Bitfield de 2 Bits por Celda <span class="badge badge-prod">Produccion</span></h1>
+
+<p>Con 4 tipos de celda, 2 bits son suficientes. Se empaquetan 4 celdas por byte usando desplazamiento de bits. Es la estrategia de produccion adoptada por su equilibrio optimo entre simplicidad y ahorro.</p>
+
+<h2>Layout de empaquetado</h2>
+
+<div class="arch-diagram">  Un byte contiene 4 celdas:
+
+  Bit:  7  6  5  4  3  2  1  0
+        |---|  |---|  |---|  |---|
+        celda3  celda2  celda1  celda0
+
+  celda N -> shift = N x 2  (valores: 0, 2, 4, 6)
+  220 celdas / 4 celdas/byte = 55 bytes por nivel</div>
+
+<h2>Implementacion completa</h2>
+
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div>
+    <span class="code-lang">C - level.c</span>
+  </div>
+  <div class="code-body"><span class="cmt">// -- Almacenamiento comprimido en ROM -------------------------------</span>
+<span class="kw">const</span> <span class="type">u8</span> <span class="mac">levels</span>[<span class="num">30</span>][<span class="num">55</span>];   <span class="cmt">// 30 x  55 = 1.650 bytes</span>
+
+<span class="cmt">// -- Acceso al formato comprimido (al definir niveles) --</span>
+<span class="kw">void</span> <span class="fn">set_cell_bf</span>(<span class="type">u8</span>* data, <span class="type">u8</span> x, <span class="type">u8</span> y, <span class="type">u8</span> value) {
+    <span class="type">u8</span> pos   = y * <span class="mac">GRID_W</span> + x;
+    <span class="type">u8</span> idx   = pos >> <span class="num">2</span>;           <span class="cmt">// indice de byte (/4)</span>
+    <span class="type">u8</span> shift = (pos & <span class="num">3</span>) << <span class="num">1</span>;     <span class="cmt">// desplazamiento: 0, 2, 4 o 6</span>
+    data[idx] &= ~(<span class="num">0x03</span> << shift); <span class="cmt">// limpiar 2 bits</span>
+    data[idx] |=  (value & <span class="num">0x03</span>) << shift; <span class="cmt">// escribir valor</span>
+}
+
+<span class="type">u8</span> <span class="fn">get_cell_bf</span>(<span class="kw">const</span> <span class="type">u8</span>* data, <span class="type">u8</span> x, <span class="type">u8</span> y) {
+    <span class="type">u8</span> pos   = y * <span class="mac">GRID_W</span> + x;
+    <span class="type">u8</span> idx   = pos >> <span class="num">2</span>;
+    <span class="type">u8</span> shift = (pos & <span class="num">3</span>) << <span class="num">1</span>;
+    <span class="kw">return</span> (data[idx] >> shift) & <span class="num">0x03</span>;
+}
+
+<span class="cmt">// -- Carga de nivel: descompresion ROM -> RAM ----------------------</span>
+<span class="kw">void</span> <span class="fn">load_level</span>(<span class="type">u8</span> level_num) {
+    <span class="kw">const</span> <span class="type">u8</span>* src = levels[level_num];  <span class="cmt">// puntero a ROM</span>
+    <span class="kw">for</span> (<span class="type">u8</span> y = <span class="num">0</span>; y < <span class="mac">GRID_H</span>; y++) {
+        <span class="kw">for</span> (<span class="type">u8</span> x = <span class="num">0</span>; x < <span class="mac">GRID_W</span>; x++) {
+            grid[y][x] = <span class="fn">get_cell_bf</span>(src, x, y);  <span class="cmt">// escribe en RAM</span>
+        }
+    }
+    <span class="cmt">// A partir de aqui, grid[][] se usa con acceso O(1) normal</span>
+}</div>
+</div>
+
+<h2>Metricas</h2>
+<table>
+  <thead><tr><th>Metrica</th><th>Valor</th></tr></thead>
+  <tbody>
+    <tr><td>Bytes por nivel</td><td><strong>55</strong></td></tr>
+    <tr><td>Total 30 niveles</td><td><strong>1.650 bytes</strong></td></tr>
+    <tr><td>% de los 64KB</td><td>2,6%</td></tr>
+    <tr><td>Ahorro vs baseline</td><td><strong>75%</strong></td></tr>
+    <tr><td>Complejidad</td><td>Simple</td></tr>
+  </tbody>
+</table>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 5                                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<h1>5. Enfoque 2 - RLE + Bitfield <span class="badge badge-optional">Opcional</span></h1>
+
+<p>Combina Run-Length Encoding con el empaquetado de 2 bits. RLE codifica secuencias repetidas del mismo valor en un unico byte: <code>[vv cccccc]</code> donde <code>vv</code> es el valor (2 bits) y <code>cccccc</code> es el contador menos 1 (6 bits, rango 1-64 repeticiones).</p>
+
+<h2>Macros de codificacion</h2>
+
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div>
+    <span class="code-lang">C - level.h</span>
+  </div>
+  <div class="code-body"><span class="cmt">// Formato de un byte RLE: [vv cccccc]
+//   vv       = valor de celda  (bits 7-6, rango 0-3)
+//   cccccc   = count - 1       (bits 5-0, rango 0-63 -> 1-64 repeticiones)</span>
+
+<span class="kw2">#define</span> <span class="fn">RLE_ENCODE</span>(val, count)  (((val) << <span class="num">6</span>) | ((count) - <span class="num">1</span>))
+<span class="kw2">#define</span> <span class="fn">RLE_VALUE</span>(byte)         (((byte) >> <span class="num">6</span>) & <span class="num">0x03</span>)
+<span class="kw2">#define</span> <span class="fn">RLE_COUNT</span>(byte)         (((byte) & <span class="num">0x3F</span>) + <span class="num">1</span>)</div>
+</div>
+
+<h2>Ejemplo visual de compresion</h2>
+
+<div class="arch-diagram">  Fila completa de paredes (20 celdas):
+  -----------------------------------------
+  Baseline (byte/celda):  W W W W W W W W W W W W W W W W W W W W  -> 20 bytes
+  Bitfield (2 bits):      [packed 5 bytes]                           ->  5 bytes
+  RLE + bitfield:         RLE_ENCODE(CELL_WALL, 20)                  ->  1 byte  [OK!]
+
+  Fila tipica de nivel:  # . . . . . . . . . . . . . . . . . . #
+  ---------------------------------------------------------------
+  Baseline:              20 bytes
+  Bitfield:               5 bytes
+  RLE:   RLE_ENCODE(WALL,1) + RLE_ENCODE(FLOOR,18) + RLE_ENCODE(WALL,1) = 3 bytes [OK]!</div>
+
+<h2>Descompresor</h2>
+
+<div class="code-block">
+  <div class="code-header">
+    <div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div>
+    <span class="code-lang">C - level.c</span>
+  </div>
+  <div class="code-body"><span class="cmt">// Tabla de punteros (necesaria por tamano variable por nivel)</span>
+<span class="kw">const</span> <span class="type">u8</span>* <span class="mac">level_ptrs</span>[<span class="num">30</span>] = {
+    level_00_data, level_01_data, level_02_data <span class="cmt">/* ... */</span>
+};
+
+<span class="kw">void</span> <span class="fn">load_level_rle</span>(<span class="type">u8</span> level_num) {
+    <span class="kw">const</span> <span class="type">u8</span>* src = <span class="mac">level_ptrs</span>[level_num];
+    <span class="type">u8</span> x = <span class="num">0</span>, y = <span class="num">0</span>;
+
+    <span class="kw">while</span> (y < <span class="mac">GRID_H</span>) {
+        <span class="type">u8</span> byte  = *src++;
+        <span class="type">u8</span> val   = <span class="fn">RLE_VALUE</span>(byte);
+        <span class="type">u8</span> count = <span class="fn">RLE_COUNT</span>(byte);
+
+        <span class="kw">while</span> (count--) {
+            grid[y][x] = val;
+            <span class="kw">if</span> (++x >= <span class="mac">GRID_W</span>) { x = <span class="num">0</span>; y++; } <span class="cmt">// avanzar fila</span>
+        }
+    }
+}</div>
+</div>
+
+<h2>Metricas</h2>
+<table>
+  <thead><tr><th>Metrica</th><th>Valor</th></tr></thead>
+  <tbody>
+    <tr><td>Bytes por nivel (estimado)</td><td><strong>25-40</strong></td></tr>
+    <tr><td>Total 30 niveles (estimado)</td><td><strong>750-1.200 bytes</strong></td></tr>
+    <tr><td>Ahorro vs baseline</td><td><strong>82-89%</strong></td></tr>
+    <tr><td>Ahorro adicional vs bitfield</td><td>27-55%</td></tr>
+    <tr><td>Complejidad</td><td>Moderada</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-warning">
+  <div class="callout-title">![ Consideracion importante</div>
+  El tamano por nivel es <strong>variable</strong>, lo que requiere una tabla de punteros <code>level_ptrs[]</code>. En el peor caso (nivel sin secuencias repetidas), RLE puede ocupar mas que el bitfield puro. Para niveles de Sokoban/puzzle con muchas paredes contiguas, la compresion es muy efectiva.
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 6                                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<h1>6. Comparativa Final y Decision Adoptada</h1>
+
+<table>
+  <thead>
+    <tr><th>Enfoque</th><th>Bytes/nivel</th><th>30 niveles</th><th>Ahorro</th><th>Complejidad</th><th>Fase</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>0. Byte por celda</td><td>220</td><td>6.600 B</td><td>0%</td><td>Trivial</td><td><span class="badge badge-prototype">Prototipo</span></td></tr>
+    <tr class="highlight-row"><td>1. Bitfield 2 bits</td><td>55</td><td>1.650 B</td><td>75%</td><td>Simple</td><td><span class="badge badge-prod">Produccion</span></td></tr>
+    <tr><td>2. RLE + Bitfield</td><td>~25-40</td><td>~750-1.200 B</td><td>82-89%</td><td>Moderada</td><td><span class="badge badge-optional">Opcional</span></td></tr>
+  </tbody>
+</table>
+
+<div class="decision-box">
+  <h3>Decision adoptada</h3>
+
+  <div class="decision-item">
+    <div class="decision-phase"><span class="badge badge-prototype">PROTOTIPO</span></div>
+    <div>
+      <div class="decision-desc"><strong>Enfoque 0 - Byte por celda</strong></div>
+      <div class="decision-reason">Permite iterar rapido en mecanicas sin overhead de implementacion. Los 6.600 bytes son perfectamente asumibles en los 64KB del CPC durante el desarrollo.</div>
+    </div>
+  </div>
+
+  <div class="decision-item">
+    <div class="decision-phase"><span class="badge badge-prod">PRODUCCION</span></div>
+    <div>
+      <div class="decision-desc"><strong>Enfoque 1 - Bitfield de 2 bits</strong></div>
+      <div class="decision-reason">Reduccion del 75% con complejidad minima. El descompresor son ~10 lineas de C, el tamano por nivel es fijo (sin tabla de offsets), y el Z80 ejecuta la descompresion en microsegundos.</div>
+    </div>
+  </div>
+
+  <div class="decision-item">
+    <div class="decision-phase"><span class="badge badge-optional">OPCIONAL</span></div>
+    <div>
+      <div class="decision-desc"><strong>Enfoque 2 - RLE + Bitfield</strong></div>
+      <div class="decision-reason">Solo si la combinacion de musica, graficos y mas de 50 niveles hace necesario optimizar aun mas. El ahorro adicional sobre bitfield puede ser del 27-55%.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 7                                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<h1>7. Hoja de Ruta de Migracion entre Enfoques</h1>
+
+<p>La transicion entre enfoques no requiere modificar el codigo de juego. Solo afecta a <code>load_level()</code> y al formato de los arrays de datos de niveles.</p>
+
+<h2>Migracion Enfoque 0 -> Enfoque 1 (Byte -> Bitfield)</h2>
+<ol>
+  <li>Escribir funcion <code>load_level()</code> con logica de bitfield.</li>
+  <li>Escribir script Python para convertir arrays existentes al formato bitfield.</li>
+  <li>Reemplazar <code>const u8 levels[30][220]</code> por <code>const u8 levels[30][55]</code>.</li>
+  <li>Verificar que <code>grid[][]</code> se carga correctamente en todos los niveles.</li>
+  <li>El resto del codigo de juego no cambia en absoluto.</li>
+</ol>
+
+<h2>Migracion Enfoque 1 -> Enfoque 2 (Bitfield -> RLE + Bitfield)</h2>
+<ol>
+  <li>Escribir compresor RLE offline (script Python o herramienta C).</li>
+  <li>Generar arrays RLE comprimidos para cada nivel.</li>
+  <li>Anadir tabla de punteros <code>level_ptrs[]</code>.</li>
+  <li>Reemplazar <code>load_level()</code> con la version RLE.</li>
+  <li>Verificar con todos los niveles, especialmente los peores casos.</li>
+</ol>
+
+<div class="callout callout-success">
+  <div class="callout-title">Interfaz publica estable</div>
+  En ambas migraciones, la firma <code>load_level(u8 n)</code> no cambia. Todo el codigo de gestion de estados, ECS y sistemas permanece intacto. La migracion es transparente para el resto del juego.
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 8                                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<h1>8. Notas de Implementacion para el Z80</h1>
+
+<p>El descompresor de bitfield es especialmente eficiente en el Z80 de 4MHz del CPC:</p>
+
+<ul>
+  <li>Las operaciones de shift (<code>&gt;&gt;</code> y <code>&lt;&lt;</code>) son instrucciones nativas del Z80 (<code>SRL</code>, <code>SLA</code>, <code>SRA</code>).</li>
+  <li>La mascara AND con <code>0x03</code> es una instruccion <code>AND</code> directa de un ciclo.</li>
+  <li>El acceso a arrays contiguos aprovecha el bus de memoria del CPC.</li>
+  <li>Para un nivel de 55 bytes, la descompresion completa se estima en <strong>menos de 500 ciclos de Z80</strong> (~0.1ms a 4MHz) - imperceptible para el jugador.</li>
+</ul>
+
+<p>El descompresor RLE anade un bucle interno, pero dado que los niveles son pequenos (20-40 bytes comprimidos), sigue siendo practicamente instantaneo.</p>
+
+<hr>
+
+<h2>Referencias Cruzadas</h2>
+<p>Este anexo complementa las siguientes secciones del documento principal Sokoban para Amstrad CPC 464 - Analisis de Requerimientos v1.0:</p>
+<ul>
+  <li><strong>Seccion 2.4</strong> - Arquitectura de Memoria</li>
+  <li><strong>Seccion 8</strong> - Formato de Niveles</li>
+  <li><strong>Seccion 13</strong> - Hoja de Ruta de Implementacion (Fase 1)</li>
+</ul>
+
+<div class="doc-footer">
+  <span>Sokoban CPC 464 - Documentacion Tecnica</span>
+  <span>ANEXO A - Almacenamiento de Niveles - v1.0 - Mayo 2026</span>
+</div>
+
+</body>
+</html>

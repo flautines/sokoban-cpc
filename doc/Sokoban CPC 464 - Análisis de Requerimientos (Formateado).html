@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family:'Arial',sans-serif; font-size:11pt; color:#202124; line-height:1.6; max-width:960px; margin:0 auto; padding:40px; }
+  .doc-header { border-bottom:3px solid #1a73e8; padding-bottom:20px; margin-bottom:32px; }
+  .doc-supertitle { font-size:10pt; color:#5f6368; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+  .doc-title { font-size:24pt; font-weight:700; color:#1a73e8; margin:0 0 6px 0; }
+  .doc-subtitle { font-size:12pt; color:#5f6368; margin:0 0 16px 0; }
+  .doc-meta { display:flex; flex-wrap:wrap; gap:16px; font-size:10pt; color:#5f6368; margin-bottom:12px; }
+  .doc-meta span { display:flex; align-items:center; gap:4px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:9pt; font-weight:600; letter-spacing:.5px; }
+  .badge-approved  { background:#e6f4ea; color:#137333; }
+  .badge-pending   { background:#fef7e0; color:#b06000; }
+  .badge-rec       { background:#e8f0fe; color:#1a73e8; }
+  .badge-optional  { background:#f3e8fd; color:#7b1fa2; }
+  .toc { background:#f8f9fa; border-left:4px solid #1a73e8; border-radius:0 8px 8px 0; padding:16px 20px; margin-bottom:36px; }
+  .toc h3 { margin:0 0 10px 0; font-size:11pt; color:#1a73e8; }
+  .toc-cols { display:grid; grid-template-columns:1fr 1fr; gap:0 24px; }
+  .toc ol { margin:0; padding-left:20px; }
+  .toc li { font-size:10pt; color:#3c4043; margin-bottom:4px; }
+  h1 { font-size:16pt; font-weight:700; color:#1a73e8; border-bottom:2px solid #e8eaed; padding-bottom:8px; margin-top:44px; }
+  h2 { font-size:13pt; font-weight:600; color:#3c4043; margin-top:28px; margin-bottom:8px; border-left:3px solid #1a73e8; padding-left:10px; }
+  h3 { font-size:11pt; font-weight:600; color:#5f6368; margin-top:18px; margin-bottom:6px; }
+  .callout { border-radius:8px; padding:14px 18px; margin:16px 0; font-size:10.5pt; }
+  .callout-info    { background:#e8f0fe; border-left:4px solid #1a73e8; }
+  .callout-warning { background:#fef7e0; border-left:4px solid #f9ab00; }
+  .callout-success { background:#e6f4ea; border-left:4px solid #34a853; }
+  .callout-purple  { background:#f3e8fd; border-left:4px solid #9c27b0; }
+  .callout-title   { font-weight:700; margin-bottom:4px; }
+  .arch-diagram { font-family:'Courier New',monospace; font-size:10pt; background:#f8f9fa; border:1px solid #dadce0; border-radius:8px; padding:20px 24px; margin:16px 0; line-height:1.8; white-space:pre; overflow-x:auto; }
+  .code-block { background:#1e1e1e; border-radius:8px; margin:16px 0; overflow:hidden; font-size:9.5pt; }
+  .code-header { background:#2d2d2d; padding:8px 16px; display:flex; align-items:center; justify-content:space-between; }
+  .code-lang { font-family:'Courier New',monospace; font-size:9pt; color:#9cdcfe; font-weight:600; letter-spacing:.5px; }
+  .code-dots { display:flex; gap:6px; }
+  .code-dot  { width:10px; height:10px; border-radius:50%; }
+  .dot-red   { background:#ff5f57; }
+  .dot-yellow{ background:#ffbd2e; }
+  .dot-green { background:#28ca42; }
+  .code-body { padding:16px 20px; font-family:'Courier New',monospace; line-height:1.7; color:#d4d4d4; white-space:pre; overflow-x:auto; }
+  .kw   { color:#569cd6; }
+  .kw2  { color:#c586c0; }
+  .type { color:#4ec9b0; }
+  .fn   { color:#dcdcaa; }
+  .num  { color:#b5cea8; }
+  .str  { color:#ce9178; }
+  .cmt  { color:#6a9955; font-style:italic; }
+  .mac  { color:#9cdcfe; }
+  table { width:100%; border-collapse:collapse; font-size:10pt; margin:16px 0; }
+  thead tr { background:#1a73e8; color:white; }
+  thead th { padding:10px 14px; text-align:left; font-weight:600; }
+  tbody tr:nth-child(even) { background:#f8f9fa; }
+  tbody td { padding:9px 14px; border-bottom:1px solid #e8eaed; }
+  .highlight-row { background:#e8f0fe !important; font-weight:600; }
+  ul,ol { padding-left:22px; margin:8px 0; }
+  li { margin-bottom:5px; font-size:10.5pt; }
+  li strong { color:#1a73e8; }
+  hr { border:none; border-top:1px solid #e8eaed; margin:36px 0; }
+  code { font-family:'Courier New',monospace; background:#f1f3f4; padding:1px 5px; border-radius:3px; font-size:9.5pt; color:#c5221f; }
+  .doc-footer { margin-top:48px; padding-top:16px; border-top:2px solid #e8eaed; display:flex; justify-content:space-between; font-size:9pt; color:#9aa0a6; }
+  .phase-block { border:1px solid #dadce0; border-radius:8px; margin-bottom:12px; overflow:hidden; }
+  .phase-header { background:#f8f9fa; padding:10px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #dadce0; }
+  .phase-weeks { font-size:9pt; color:#5f6368; }
+  .phase-body { padding:12px 16px; }
+  .phase-body li { margin-bottom:6px; }
+  .checklist-done { color:#34a853; }
+  .checklist-todo { color:#9aa0a6; }
+  .spec-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+  .spec-card { background:#f8f9fa; border:1px solid #dadce0; border-radius:8px; padding:16px; }
+  .spec-card h3 { margin-top:0; color:#1a73e8; font-size:11pt; }
+  .spec-card.recommended { border:2px solid #1a73e8; background:#e8f0fe; }
+  .spec-card.recommended h3::after { content:" ✓ RECOMENDADO"; font-size:8pt; background:#1a73e8; color:white; padding:1px 6px; border-radius:8px; margin-left:6px; }
+  .memory-bar { display:flex; gap:2px; height:28px; border-radius:6px; overflow:hidden; margin:12px 0; font-size:9pt; }
+  .mem-seg { display:flex; align-items:center; justify-content:center; color:white; font-weight:600; min-width:30px; }
+  .mem-code  { background:#1a73e8; }
+  .mem-gfx   { background:#34a853; }
+  .mem-vram  { background:#ea4335; }
+  .mem-lvls  { background:#fbbc04; color:#333; }
+  .mem-stack { background:#9c27b0; }
+  .mem-free  { background:#e8eaed; color:#5f6368; }
+  .mem-legend { display:flex; flex-wrap:wrap; gap:8px; font-size:9pt; margin-top:6px; }
+  .mem-dot { width:12px; height:12px; border-radius:2px; display:inline-block; vertical-align:middle; margin-right:3px; }
+  .problem-solution { border:1px solid #dadce0; border-radius:8px; padding:14px 18px; margin:10px 0; }
+  .problem-solution .prob { color:#c5221f; font-weight:600; margin-bottom:4px; }
+  .problem-solution .sol { color:#137333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div class="doc-supertitle">Amstrad CPC 464 · CPCtelera · CPCRetroDev</div>
+  <div class="doc-title">Sokoban para Amstrad CPC 464</div>
+  <div class="doc-subtitle">Documento de Analisis de Requerimientos</div>
+  <div class="doc-meta">
+    <span>🎮 Sokoban clasico con extensiones futuras</span>
+    <span>🛠 CPCtelera - C + ASM</span>
+    <span>🏗 Arquitectura ECS con arrays fijos</span>
+    <span>📅 2026</span>
+    <span><span class="badge badge-approved">Listo para prototipado</span></span>
+  </div>
+</div>
+
+<div class="toc">
+  <h3>Contenido</h3>
+  <div class="toc-cols">
+    <ol>
+      <li>Vision general del proyecto</li>
+      <li>Especificaciones tecnicas</li>
+      <li>Arquitectura ECS</li>
+      <li>Elementos visuales (sprites y tiles)</li>
+      <li>Descripcion de sistemas ECS</li>
+      <li>Flujo de juego</li>
+      <li>Pantallas del juego</li>
+      <li>Formato de niveles</li>
+      <li>Entrada y controles</li>
+    </ol>
+    <ol start="10">
+      <li>Sonido y musica</li>
+      <li>Estructura del proyecto</li>
+      <li>Mapa de bits de entidades</li>
+      <li>Hoja de ruta de implementacion</li>
+      <li>Criterios de aceptacion</li>
+      <li>Extensiones futuras</li>
+      <li>Referencias y recursos</li>
+      <li>Notas de diseno</span></li>
+    </ol>
+  </div>
+</div>
+
+<h1>1. Vision General del Proyecto</h1>
+<p>Desarrollar un juego tipo Sokoban clasico para Amstrad CPC 464, con la posibilidad de anadir mecanicas adicionales en futuras iteraciones. El juego utilizara una arquitectura ECS basada en arrays fijos para garantizar eficiencia en memoria y CPU en un sistema de 64KB RAM.</p>
+<div class="callout callout-info"><div class="callout-title">Objetivo de presentacion</div>El proyecto sera presentado en <strong>CPCRetroDev</strong>, un concurso anual de desarrollo de juegos para Amstrad CPC, referente de la escena retro espanola.</div>
+
+<h1>2. Especificaciones Tecnicas</h1>
+<h2>2.1 Hardware Target</h2>
+<table><thead><tr><th>Componente</th><th>Especificacion</th></tr></thead><tbody><tr><td>Maquina</td><td>Amstrad CPC 464</td></tr><tr><td>CPU</td><td>Z80 a 4 MHz</td></tr><tr><td>RAM</td><td>64 KB (con ROM paginada, 32 KB disponibles sin ROM)</td></tr><tr><td>Almacenamiento</td><td>Cassette o disco (CPCtelera gestiona automaticamente)</td></tr><tr><td>Entrada</td><td>Teclado o Joystick digital</td></tr><tr><td>Salida</td><td>Monitor RGB / Television</td></tr></tbody></table>
+
+<h2>2.2 Configuracion de Video</h2>
+<div class="spec-grid">
+<div class="spec-card"><h3>Modo 1 -- 320x200</h3><table style="margin:8px 0;"><tbody><tr><td>Colores</td><td><b>4</b> (de paleta de 27)</td></tr><tr><td>Pixeles</td><td>Cuadrados 1:1</td></tr><tr><td>Tile natural</td><td>16x16 px</td></tr><tr><td>Rejilla</td><td>20x15 celdas</td></tr><tr><td>Bytes/tile</td><td>32 bytes</td></tr></tbody></table><div style="font-size:9.5pt; color:#5f6368;">Excelente legibilidad, pixeles cuadrados. Solo 4 colores limita riqueza visual.</div></div>
+<div class="spec-card recommended"><h3>Modo 0 -- 160x200</h3><table style="margin:8px 0;"><tbody><tr><td>Colores</td><td><b>16</b> (de paleta de 27)</td></tr><tr><td>Pixeles</td><td>Rectangulares 2:1</td></tr><tr><td>Tile de diseno</td><td>8x16 px (visual 16x16)</td></tr><tr><td>Rejilla</td><td>20x15 celdas</td></tr><tr><td>Bytes/tile</td><td>16 bytes</td></tr></tbody></table><div style="font-size:9.5pt; color:#5f6368;">16 colores, tiles mas ricos, menos memoria. Aspect ratio 2:1 complica diseno en Aseprite.</div></div>
+</div>
+<div class="callout callout-warning"><div class="callout-title">Decision pendiente</div>Se prototipara con <strong>Modo 0</strong>, manteniendo flexibilidad para migrar a Modo 1 si los graficos resultan insuficientes. El codigo se disenara con macros para <code>TILE_SIZE</code> que faciliten el cambio.</div>
+
+<h2>2.3 Resolucion de Pantalla</h2>
+<div class="arch-diagram">  Modo 0 (recomendado): 160 x 200 pixeles
+  +[HUD: 160 x 16 px (1 fila tiles)]
+  +[Area de juego: 160 x 184 px]
+    Rejilla: 20 columnas x 11 filas = 220 celdas max</div>
+
+<h2>2.4 Arquitectura de Memoria</h2>
+<div class="memory-bar"><div class="mem-seg mem-code" style="flex:16">Codigo ~16KB</div><div class="mem-seg mem-gfx" style="flex:4">GFX ~4KB</div><div class="mem-seg mem-vram" style="flex:16">VRAM 16KB</div><div class="mem-seg mem-lvls" style="flex:4">Nivs ~4KB</div><div class="mem-seg mem-stack" style="flex:2">Stack ~2KB</div><div class="mem-seg mem-free" style="flex:22">Libre ~22KB</div></div>
+<p>El sistema ECS utilizara memoria fija con limites predefinidos: maximo <b>32 entidades</b> simultaneas, maximo <b>256 movimientos</b> en historial de undo, maximo <b>100 niveles</b>.</p>
+
+<h1>3. Arquitectura ECS (Entity Component System)</h1>
+<p>Se implementara un ECS basado en <b>arrays paralelos con mascara de componentes</b>. Cada entidad es un indice (0-31) cuyo tipo logico se define mediante bits en <code>entity_mask[i]</code>. No hay herencia, no hay malloc, no hay heap fragmentation.</p>
+
+<h2>Componentes base</h2>
+<div class="code-block"><div class="code-header"><div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div><span class="code-lang">C - ecs.h - Componentes base</span></div><div class="code-body"><span class="cmt">// COMP_POSITION</span>
+<span class="kw">typedef</span> <span class="kw">struct</span> { <span class="type">u8</span> x, y; } <span class="type">CPosition</span>;
+<code>CPosition c_position[MAX_ENTITIES];</code>
+
+<span class="cmt">// COMP_SPRITE - tile o frame a renderizar</span>
+<span class="kw">typedef</span> <span class="kw">struct</span> { <span class="type">u8</span> tile_id; <span class="type">u8</span> frame; } <span class="type">CSprite</span>;
+<code>CSprite c_sprite[MAX_ENTITIES];</code>
+
+<span class="cmt">// COMP_TYPE - tipo logico de la entidad</span>
+<span class="kw">typedef</span> <span class="kw">struct</span> { <span class="type">u8</span> type; } <span class="type">CType</span>;  <span class="cmt">// ENTITY_PLAYER, ENTITY_BOX,...</span>
+<code>CType c_type[MAX_ENTITIES];</code>
+
+<span class="cmt">// COMP_STATE - flags de estado dinamico</span>
+<span class="kw">typedef</span> <span class="kw">struct</span> { <span class="type">u8</span> flags; } <span class="type">CState</span>;
+<code>CState c_state[MAX_ENTITIES];</code></div></div>
+
+<h2>Mascaras de Componentes y Arquetipos</h2>
+<div class="code-block"><div class="code-header"><div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div><span class="code-lang">C - ecs.h - Mascaras y arquetipos</span></div><div class="code-body"><span class="kw2">#define</span> <span class="mac">COMP_POSITION</span>   (1 << 0)
+<span class="kw2">#define</span> <span class="mac">COMP_SPRITE</span>     (1 << 1)
+<span class="kw2">#define</span> <span class="mac">COMP_TYPE</span>       (1 << 2)
+<span class="kw2">#define</span> <span class="mac">COMP_STATE</span>      (1 << 3)
+<span class="cmt">// Bits 4 -7 reservados para futuras extensiones</span>
+
+<span class="type">u8</span> entity_mask[MAX_ENTITIES];
+
+<span class="cmt">// Arquetipos: combinaciones predefinidas</span>
+<span class="kw2">#define</span> <span class="mac">ARCHETYPE_PLAYER</span>  (COMP_POSITION | COMP_SPRITE | COMP_TYPE)
+<span class="kw2">#define</span> <span class="mac">ARCHETYPE_BOX</span>     (COMP_POSITION | COMP_SPRITE | COMP_TYPE | COMP_STATE)
+<span class="kw2">#define</span> <span class="mac">ARCHETYPE_GOAL</span>    (COMP_POSITION | COMP_SPRITE | COMP_TYPE)</div></div>
+
+<h1>4. Elementos Visuales</h1>
+<h2>4Tiles del Mundo (8x16 px -- 16 bytes en Modo 0)</h2>
+<table><thead><tr><th>ID</th><th>Nombre</th><th>Descripcion</th><th>Uso</th></tr></thead><tbody><tr><td>0</td><td><code>TILE_FLOOR</code></td><td>Suelo vacio transitable</td><td>Sokoban base</td></tr><tr><td>1</td><td><code>TILE_FLOOR_DARK</code></td><td>Suelo con sombra sutil</td><td>Decoracion</td></tr><tr><td>2</td><td><code>TILE_WALL</code></td><td>Pared solida</td><td>Sokoban base</td></tr><tr><td>3</td><td><code>TILE_WALL_TOP</code></td><td>Cara superior de pared (efecto 3D)</td><td>Decoracion</td></tr><tr><td>4</td><td><code>TILE_GOAL</code></td><td>Marca de destino</td><td>Sokoban base</td></tr><tr><td>5</td><td><code>TILE_BOX</code></td><td>Caja normal empujable</td><td>Sokoban base</td></tr><tr><td>6</td><td><code>TILE_BOX_ON_GOAL</code></td><td>Caja colocada correctamente</td><td>Sokoban base</td></tr><tr><td>7</td><td><code>TILE_BOX_SHADOW</code></td><td>Sombra proyectada bajo caja</td><td>Decoracion</td></tr></tbody></table>
+<div class="callout callout-success"><b>Total tiles base: 8 x 16 bytes = 128 bytes.</b> Generados automaticamente con <code>cpct_img2tileset</code> desde PNG de Aseprite.</div>
+
+<h2>Sprites del Jugador (8x16 px, animados)</h2>
+<table><thead><tr><th>Frame ID</th><th>Estado</th><th>Frames</th></tr></thead><tbody><tr><td>0</td><td>IDLE</td><td>1</td></tr><tr><td>1-2</td><td>WALK_DOWN</td><td>2</td></tr><tr><td>3-4</td><td>WALK_UP</td><td>2</td></tr><tr><td>5-6</td><td>WALK_LEFT</td><td>2</td></tr><tr><td>7-8</td><td>WALK_RIGHT</td><td>2</td></tr><tr><td>9</td><td>PUSH_DOWN</td><td>1</td></tr><tr><td>10</td><td>PUSH_UP</td><td>1</td></tr><tr><td>11</td><td>PUSH_LEFT</td><td>1</td></tr><tr><td>12</td><td>PUSH_RIGHT</td><td>1</td></tr><tr><td>13-14</td><td>VICTORY</td><td>2</td></tr></tbody></table>
+<div class="callout callout-success"><b>Total jugador: 16 frames x 16 bytes = 256 bytes.</b></div>
+
+<h1>5. Sistemas ECS</h1>
+<h2>5.1 Input -- system_input()</h2>
+<p>Relee entrada del teclado/joystick y genera <code>pending_move</code>. Incluye repeticion de tecla, undo (Z), reinicio (R), pausa (ESC).</p>
+
+<h2>5.2 Movimiento -- system_movement()</h2>
+<div class="code-block"><div class="code-header"><div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div><span class="code-lang">Pseudocodigo - Logica de movimiento</span></div><div class="code-body">SI pending_move == MOVE_NONE -> RETORNAR
+celda_destino = grid[jugador.y + dy][jugador.x + dx]
+
+SI celda_destino == WABL -> cancelar
+
+SI celda_destino == BOX U BOX_ON_GOAL:
+   SI celda_detras es WALL o BOX -> cancelar (caja bloqueada)
+   Mover caja, actualizar grid, marcar DIRTY
+   Registrar en historial de undo</div></div>
+
+<h2>5.3 Render -- system_render()</h2>
+<p>Solo redibuja entidades con <code>FLAG_DIRTY</code> activo. En un movimiento tipico cambian 2-3 celdas. Primero redibuja el tile de fondo, luego el sprite encima.</p>
+
+<h2>5.4 Victoria -- system_victory_check()</h2>
+<p>Itera sobre entidades ENTITY_BOX y cuenta las que estan sobre CELL_BOX_ON_GOAL. Si el contador iguala total_cajas_nivel -> STATE_VICTORY.</p>
+
+<h2>5.5 Undo -- system_undo()</h2>
+<div class="code-block"><div class="code-header"><div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div><span class="code-lang">C - systems.c - Estructura de historial</span></div><div class="code-body"><span class="kw">typedef</span> <span class="kw">struct</span> {
+  <span class="type">u8</span> player_x_old, player_y_old;
+  <span class="type">u8</span> player_x_new, player_y_new;
+  <span class="type">u8</span> pushed_box;   <span class="cmt">// Se empujo una caja?</span>
+  <span class="type">u8</span> box_id;
+  <span class="type">u8</span> box_x_old, box_y_old;
+} Move;
+
+Move history[256];  /* MAX_HISTORY = 256 */
+u8 history_head = 0;</div></div>
+
+<h1>6. Flujo de Juego</h1>
+<div class="arch-diagram">STATE_TITLE:        Input: ENTER!-> STATE_LEVEL_SELECT  |  ESC -> Salir
+
+STATE_LEVEL_SELECT: Cursor selecciona nivel, ENTER -> STATE_PLAYING, ES -> STATE_TITLE 
+�TATE_PLAYING:      Direcciones, Z=undo, R=reiniciar, ESC=pausa.
+                    Victoria -> STATE_VICTORY, Cada frame: system_render()
+
+STATE_PAUSED.       C=Continuar, R=Reiniciar, M=Menu principal
+
+STATE_VICTORY:      Estadisticas, animacion. ENTER->siguiente, M->menu
+
+STATE_CREDITS:      ENTER -> STATE_TITLE</div>
+
+<h1>7. Pantallas</h1>
+<table><thead><tr><th>Pantalla</th><th>Contenido</th><th>Input</th></tr></thead><tbody><tr><td><b>Titulo</b></td><td>Logo, menu (Jugar/Creditos/Salir), musica</td><td>ENTER, ESC</td></tr><tr><td><b>Seleccion de nivel</b></td><td>Grid de niveles, estado, record</td><td>Cursores, ENTER, ESC</td></tr><tr class="highlight-row"><td><b>Juego</b></td><td>Grid + HUD (Nivel, Movimientos, Cajas X/Y)</td><td>Dirs, Z, R, ESC</td></tr><tr><td><b>Victoria</b></td><td>Mensaje, movimientos, record, animacion</td><td>ENTER, M</td></tr><tr><td><b>Pausa</b></td><td>Overlay: Continuar / Reiniciar / Menu</td><td>C, R, M, ESC</td></tr><tr><td><b>Creditos</b></td><td>Desarrollador, herramientas, agradecimientos</td><td>ENTER</td></tr></tbody></table>
+
+<h1>8. Formato de Niveles</h1>
+<div class="code-block"><div class="code-header"><div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div><span class="code-lang">C - level.h - Estructura Level</span></div><div class="code-body"><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="type">u8</span> width;                 /* Ancho max. 20 */
+    <span class="type">u8</span> height;                /* Alto max. 11 */
+    <span class="type">u8</span> total_boxes;
+    <span class="type">u8</span> player_start_x, player_start_y;
+    <span class="type">u8</span> grid[11][20];          /* CELL_* constants */
+    char* description;
+} Level;
+
+Level levels[MAX_LEVELS];  /* MAX_LEVELS = 100 */</div></div>
+<p>Ver <strong>Anexo A</strong> para estrategias de compresion de niveles (byte por celda, bitfield, RLE).</p>
+
+<h1>9. Entrada y Controles</h1>
+<table><thead><tr><th>Accion</th><th>Teclado</th><th>Joystick</th></tr></thead><tbody><tr><td>Arriba</td><td>Cursor o W</td><td>Arriba</td></tr><tr><td>Abajo</td><td>Cursor o S</td><td>Abajo</td></tr><tr><td>Izquierda</td><td>Cursor o A</td><td>Izquierda</td></tr><tr><td>Derecha</td><td>Cursor o D</td><td>Derecha</td></tr><tr class="highlight-row"><td>Deshacer</td><td>Z</td><td>Boton 2</td></tr><tr><td>Reiniciar nivel</td><td>R</td><td>--</td></tr><tr><td>Pausa</td><td>ESC</td><td>Start</td></tr><tr><td>Aceptar</td><td>ENTER</td><td>Boton 1</td></tr></tbody></table>
+<div class="callout callout-info">Repeticion de tecla: <b>primer input inmediato</b>, retardo <b>300 ms</b>, repeticion continua <b>50 ms</b>. Implementado con counters en <code>system_input()</code>.</div>
+
+<h1>10. Sonido y Musica</h1>
+<table><thead><tr><th>Evento</th><th>Sonido</th><th>Duracion</th></tr></thead><tbody><tr><td>Mover jugador</td><td>Beep agudo</td><td>100 ms</td></tr><tr><td>Empujar caja</td><td>Beep medio</td><td>150 ms</td></tr><tr><td>Caja en destino</td><td>Campanada</td><td>200 ms</td></tr><tr><td>Nivel completado</td><td>Fanfarria</td><td>1000 ms</td></tr><tr><td>Movimiento invalido</td><td>Beep bajo</td><td>200 ms</td></tr></tbody></table>
+<p>Herramienta: <strong>Arkos Tracker</strong> (estandar en la escena CPC) o Beepola.</p>
+
+<h1>11. Estructura del Proyecto</h1>
+<div class="arch-diagram">sokoban-cpc/
++-- src/
+|   +-- main.c            # Punto de entrada + bucle principal
+|   +-- ecs.h / ecs.c     # Sistema ECS (arrays + mascaras)
+|   +-- systems.c         # Sistemas: input, movement, render, undo...
+|   +-- level.h / level.c # Carga, descompresion y gestion de niveles
+|   +-- entities.c        # Creacion y destruccion de entidades
+|   +-- constants.h       # Constantes globales
++-- assets/
+|   +-- tiles/ tileset_game.png / .h
+|   +-- sprites/ player_frames.png / .h
+|   +-- levels/ level_001.xsb ...
+|   +-- sounds/ move.asm / victory.asm
+|   +-- music/ theme.asm (Arkos Tracker)
++-- Makefile   # Build system CPCtelera
++-- README.md</div>
+
+<h1>12. Mapa de Bits de Entidades</h1>
+<div class="code-block"><div class="code-header"><div class="code-dots"><div class="code-dot dot-red"></div><div class="code-dot dot-yellow"></div><div class="code-dot dot-green"></div></div><span class="code-lang">C - Ejemplo de estado de entidades en memoria</span></div><div class="code-body">/* Indice 0: Jugador */
+entity_mask[0] = ARCHETYPE_PLAYER;  c_position[0] = {5, 5};
+
+/* Indice 1: Caja normal */
+entity_mask[1] = ARCHETYPE_BOX;     c_state[1] = {0};
+
+/* Indice 2: Caja colocada en su destino */
+entity_mask[2] = ARCHETYPE_BOX;     c_state[2] = {FLAG_ON_GOAL};
+
+/* NOTA: Los destino (GOAL) se almacenan en el grid, no como entidades ECS. */</div></div>
+
+<h1>13. Hoja de Ruta de Implementacion</h1>
+<div class="phase-block"><div class="phase-header"><span class="badge badge-pending">Fase 1</span><strong>Nucleo ECS y Logica</strong><span class="phase-weeks">Semanas 1-2</span></div><div class="phase-body"><ul><li>Estructura base del proyecto con CPCtelera</li><li>Implementar sistema ECS basico</li><li>Cargar y dibujar nivel con tiles placeholder</li><li>Logica de movimiento del jugador (sin cajas)</li></ul></div></div>
+<div class="phase-block"><div class="phase-header"><span class="badge badge-pending">Fase 2</span><strong>Mecanica de Sokoban</strong><span class="phase-weeks">Semanas 3-4</span></div><div class="phase-body"><ul><li>Logica de empuje de cajas y deteccion de bloqueo</li><li>Deteccion de victoria</li><li>Sistema de historial (undo)</li><li>Sistema de reinicio de nivel</li></ul></div></div>
+<div class="phase-block"><div class="phase-header"><span class="badge badge-pending">Fase 3</span><strong>Pantallas y Navegacion</strong><span class="phase-weeks">Semanas 5-6</span></div><div class="phase-body"><ul><li>Pantalla de titulo</li><li>Pantalla de seleccion de nivel</li><li>Pantalla de victoria</li><li>Menu de pausa</li></ul></div></div>
+
+<h1>14. Criterios de Aceptacion</h1>
+<ul>
+<li><span class="checklist-done"></span> Movimiento en 4 direcciones</li>
+<li><span class="checklist-done"></span> Empuje de cajas con deteccion de bloqueo</li>
+<li><span class="checklist-done"></span> Deteccion de victoria</li>
+<li><span class="checklist-done"></span> Sistema de undo (sin limite)</li>
+<li><span class="checklist-done"></span> 50 FPS sin caida de frames</li>
+<li><span class="checklist-done"></span> Menos de 4 KB de graficos</li>
+<li><span class="checklist-done"></span> Compatible con CPC 464 real</li>
+</ul>
+
+<h1>15. Extensiones Futuras</h1>
+<div class="callout callout-purple">Gracias a la arquitectura ECS, todas estas extensiones se anaden sin romper el codigo existente: solo nuevos componentes y sistemas.</div>
+<table><thead><tr><th>Mecanica</th><th>Descripcion</th><th>Componente nuevo</th></tr></thead><tbody><tr><td>Cajas deslizantes</td><td>Se deslizan hasta colision (estilo Pengo)</td><td><code>COMP_SLIDING</code></td></tr><tr><td>Gravedad</td><td>Bloques que caen si pierden soporte</td><td><code>COMP_GRAVITY</code></td></tr><tr><td>Cajas especiales</td><td>Colores que solo encajan en destinos del mismo color</td><td><code>COMP_COLOR</code></td></tr><tr><td>Interruptores</td><td>Activan/desactivan puertas</td><td><code>COMP_TRIGGER</code></td></tr><tr><td>Enemigos</td><td>Paturllas simples que evitar</td><td><code>COMP_AI</code></td></tr><tr><td>Tiempo limitado</td><td>Countdown por nivel</td><td><code>COMP_TIMER</code></td></tr></tbody></table>
+
+<h1>16. Referencias y Recursos</h1>
+<ul><li><b>Prince Dastan: Sokoban Within</b> (CPCRetroDev 2020) -- Referencia visual directa</li><li><b>SkillTeam</b> (David Programa, 2025) -- Sokoban con mecanicas adicionales</li><li><b>CPCtelera</b> -- github.com/cpctelera/cpctelera</li><li><b>Aseprite</b> -- Editor de sprites y tiles (pixel art)</li><li><b>Arkos Tracker</b> -- Musica para AY-3</li><li><b>CPCWiki</b> -- cpcwiki.eu</li><li>Tutoriales ECS en CPC -- Fran Gallego (Profesor Retroman) en YouTube</li></ul>
+
+<h1>17. Notas de Diseno</span></h1>
+<h2>Decisiones Arquitectonicas</h2>
+<table><thead><tr><th>#</th><th>Decision</th><th>Justificacion</th></tr></thead><tbody><tr><td>1</td><td>ECS con arrays fijos</td><td>Iteraciones lineales en Z80, sin heap fragmentation, memoria predecible</td></tr><tr><td>2</td><td>Modo 0 preferido</td><td>16 colores vs 4, aspect ratio 2:1 manejable con Aseprite</td></tr><tr><td>3</td><td>Grid 20x11</td><td>Suficiente para todos los niveles historicos de Hiroyuki Imabayashi</td></tr><tr><td>4</td><td>Redibujado parcial (DIRTY)</td><td>Minimiza CPU en Z80: solo 2-3 celdas redibujadas por movimiento</td></tr><tr><td>5</td><td>Historial de movimientos</td><td>Stack de 256 movimientos es mas eficiente que snapshots del grid completo</td></tr></tbody></table>
+
+<h2>Posibles Problemas y Soluciones</h2>
+<div class="problem-solution"><div class="prob">Problema: Cambiar entre modo 0 y modo 1 requiere reescribir todos los graficos.</div><div class="sol">Solucion: Macros para TILE_SIZE y TILE_W/H para abstraer el modo. Un cambio de define regenera todo automaticamente.</div></div>
+<div class="problem-solution"><div class="prob">Problema: 64 KB puede ser ajustado con muchos niveles.</div><div class="sol">Solucion: Formato comprimido (bitfield / RLE) para niveles. Ver Anexo A para analisis detallado.</div></div>
+<div class="problem-solution"><div class="prob">Problema: Aspect ratio 2:1 en modo 0 complica el diseno visual.</div><div class="sol">Solucion: Configurar Aseprite con preset de aspect ratio 2:1 o disenar en 16x16 y convertir con herramienta.</div></div>
+
+<hr>
+<div class="doc-footer"><span>Sokoban CPC 464 - Analisis de Requerimientos</span><span>v1.0 - Mayo 2026 - Listo para prototipado</span></div>
+</body></html>
